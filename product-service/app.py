@@ -69,7 +69,7 @@ def check_fields(data, partial=False):
 
 @app.route("/health", methods=["GET"])
 def health():
-    return jsonify({"status": "ok", "service": "product-service"}), 200
+    return jsonify({"status": "ok", "service": "product-service", "version": "1.1"}), 200
 
 
 @app.route("/products", methods=["POST"])

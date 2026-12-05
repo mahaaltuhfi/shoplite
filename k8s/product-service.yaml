@@ -70,6 +70,12 @@ metadata:
   namespace: shoplite
 spec:
   replicas: 2
+  # rolling update: add 1 new pod at a time, never go below 2 ready pods
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
       app: product-service
@@ -78,9 +84,10 @@ spec:
       labels:
         app: product-service
     spec:
+      serviceAccountName: product-service-sa
       containers:
         - name: product-service
-          image: product-service:1.0
+          image: product-service:1.1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5002

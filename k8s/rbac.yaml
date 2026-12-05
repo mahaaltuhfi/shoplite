@@ -1,0 +1,47 @@
+# Identity for the Product Service pods. The app never calls the
+# Kubernetes API, so it gets no permissions and no API token.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: product-service-sa
+  namespace: shoplite
+automountServiceAccountToken: false
+---
+# A read only account, for example for a team member or a monitoring tool
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: shoplite-viewer
+  namespace: shoplite
+---
+# Read only access to the shoplite namespace (no secrets, no changes)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: shoplite-read-only
+  namespace: shoplite
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "services"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["get", "list", "watch"]
+---
+# Give the shoplite-viewer account the read only role
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: shoplite-viewer-binding
+  namespace: shoplite
+subjects:
+  - kind: ServiceAccount
+    name: shoplite-viewer
+    namespace: shoplite
+roleRef:
+  kind: Role
+  name: shoplite-read-only
+  apiGroup: rbac.authorization.k8s.io

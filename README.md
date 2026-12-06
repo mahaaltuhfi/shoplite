@@ -170,7 +170,7 @@ The Order Service lets a user buy a product. It is the service that **connects t
 
 **Why it matters:** this service shows **communication between microservices** and **service discovery**.
 
-**Status:** 🔄 In progress (Victor)
+**Status:** Available in the shared Docker Compose stack. See the [Order Service guide](order-service/README.md) for the order smoke test.
 
 ---
 
@@ -213,7 +213,7 @@ shoplite/
 │       └── test_app.py        ← automatic tests (8 tests)
 │
 ├── product-service/           ← Saheedat's microservice (coming soon)
-├── order-service/             ← Victor's microservice (coming soon)
+├── order-service/             ← Victor's microservice
 ├── k8s/                       ← Kubernetes YAML files (coming in Week 10)
 ├── monitoring/                ← Prometheus/Grafana files (coming in Week 11)
 ├── .github/workflows/         ← CI/CD pipeline (coming in Week 11)

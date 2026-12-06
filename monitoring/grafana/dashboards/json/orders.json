@@ -1,0 +1,27 @@
+{
+  "uid": "shoplite-orders",
+  "title": "ShopLite Orders",
+  "schemaVersion": 39,
+  "time": {"from": "now-15m", "to": "now"},
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1, "title": "Orders placed", "type": "stat",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 6},
+      "datasource": {"type": "prometheus", "uid": "shoplite-prometheus"},
+      "targets": [{"refId": "A", "expr": "sum(shoplite_orders_placed_total) or vector(0)", "instant": true}]
+    },
+    {
+      "id": 2, "title": "Orders rejected by reason", "type": "stat",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 6},
+      "datasource": {"type": "prometheus", "uid": "shoplite-prometheus"},
+      "targets": [{"refId": "A", "expr": "sum by (reason) (shoplite_orders_rejected_total) or vector(0)", "legendFormat": "{{reason}}", "instant": true}]
+    },
+    {
+      "id": 3, "title": "Service scrape status", "type": "timeseries",
+      "gridPos": {"x": 0, "y": 6, "w": 24, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "shoplite-prometheus"},
+      "targets": [{"refId": "A", "expr": "up", "legendFormat": "{{job}}"}]
+    }
+  ]
+}

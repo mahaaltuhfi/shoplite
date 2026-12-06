@@ -19,7 +19,7 @@ services:
     ports:
       - "5001:5001"
     environment:
-      DATABASE_URL: postgresql://${USER_DB_USER}:${USER_DB_PASSWORD}@user-db:5432/users
+      DATABASE_URL: postgresql+psycopg2://${USER_DB_USER}:${USER_DB_PASSWORD}@user-db:5432/users
       SECRET_KEY: ${JWT_SECRET}
     depends_on:
       user-db:
@@ -37,22 +37,38 @@ services:
       MONGO_URL: mongodb://product-db:27017/products
     depends_on: [product-db]
 
-  # ---- Victor: uncomment when Order Service is ready ----
-  # order-db:
-  #   image: postgres:16-alpine
-  #   environment:
-  #     POSTGRES_DB: orders
-  #     POSTGRES_USER: ${ORDER_DB_USER}
-  #     POSTGRES_PASSWORD: ${ORDER_DB_PASSWORD}
-  # order-service:
-  #   build: ./order-service
-  #   ports: ["5003:5003"]
-  #   environment:
-  #     DATABASE_URL: postgresql://${ORDER_DB_USER}:${ORDER_DB_PASSWORD}@order-db:5432/orders
-  #     USER_SERVICE_URL: http://user-service:5001
-  #     PRODUCT_SERVICE_URL: http://product-service:5002
-  #   depends_on: [order-db, user-service, product-service]
+  order-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_USER: ${ORDER_DB_USER}
+      POSTGRES_PASSWORD: ${ORDER_DB_PASSWORD:?Set ORDER_DB_PASSWORD in .env}
+    volumes:
+      - order-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      retries: 10
+
+  order-service:
+    build: ./order-service
+    ports: ["5003:5003"]
+    environment:
+      DB_HOST: order-db
+      DB_NAME: orders
+      DB_USER: ${ORDER_DB_USER}
+      DB_PASSWORD: ${ORDER_DB_PASSWORD}
+      USER_SERVICE_URL: http://user-service:5001
+      PRODUCT_SERVICE_URL: http://product-service:5002
+    depends_on:
+      order-db:
+        condition: service_healthy
+      user-service:
+        condition: service_started
+      product-service:
+        condition: service_started
 
 volumes:
   user-db-data:
   product-db-data:
+  order-db-data:

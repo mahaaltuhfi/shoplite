@@ -2,6 +2,10 @@ global:
   scrape_interval: 5s
 
 scrape_configs:
+  - job_name: retail-metrics
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["retail-metrics:9108"]
   - job_name: user-service
     static_configs:
       - targets: ["user-service:5001"]

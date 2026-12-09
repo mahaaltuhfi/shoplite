@@ -1,7 +1,7 @@
 """Request and response bodies, validated by Pydantic."""
 from datetime import datetime
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, PlainSerializer
 
@@ -15,6 +15,7 @@ class OrderItemIn(BaseModel):
 
 
 class OrderIn(BaseModel):
+    region: Literal["AMER", "EMEA", "APAC"] | None = None
     user_id: str = Field(min_length=1, max_length=64, examples=["u1"])
     items: list[OrderItemIn] = Field(min_length=1, max_length=50)
 
@@ -32,6 +33,7 @@ class OrderOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    region: str | None = None
     user_id: str
     status: str
     total: Money

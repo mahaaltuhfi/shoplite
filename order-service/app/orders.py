@@ -87,6 +87,7 @@ def place_order(
                 upstream.set_stock(line.product_id, line.product, line.stock - line.quantity)
                 lowered.append(line)
         order = Order(
+            region=order_in.region,
             user_id=order_in.user_id,
             status="PLACED",
             total=sum((line.unit_price * line.quantity for line in lines), Decimal("0")).quantize(CENT),

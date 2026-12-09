@@ -39,6 +39,7 @@ def to_json(product):
         "price": product["price"],
         "stock": product.get("stock", 0),
         "description": product.get("description", ""),
+        "category": product.get("category", "Uncategorized"),
     }
 
 
@@ -53,6 +54,9 @@ def check_fields(data, partial=False):
     # returns an error message, or None if the data is fine
     if not data:
         return "Request body must be JSON"
+    if "category" in data and (not isinstance(data["category"], str)
+                               or not 1 <= len(data["category"].strip()) <= 80):
+        return "category must be a nonempty string of up to 80 characters"
     if not partial:
         if not data.get("name"):
             return "name is required"
@@ -84,6 +88,7 @@ def add_product():
         "price": data["price"],
         "stock": data.get("stock", 0),
         "description": data.get("description", ""),
+        "category": data.get("category", "Uncategorized").strip(),
     }
     result = get_collection().insert_one(product)
     product["_id"] = result.inserted_id
@@ -115,7 +120,7 @@ def update_product(product_id):
     if error:
         return jsonify({"error": error}), 400
 
-    allowed = ["name", "price", "stock", "description"]
+    allowed = ["name", "price", "stock", "description", "category"]
     changes = {k: v for k, v in data.items() if k in allowed}
     if changes:
         get_collection().update_one({"_id": product["_id"]}, {"$set": changes})

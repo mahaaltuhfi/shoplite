@@ -196,9 +196,6 @@ In Kubernetes the same values come from Secrets.
 | Unit tests (35 in total) and end-to-end smoke test | Done |
 | CI pipeline: test and build on every push | Done |
 | Prometheus metrics and Grafana dashboard | Done |
-| Centralized logging (ELK or Fluentd) | Not done: logs are read with `docker compose logs` and `kubectl logs` |
-| Automatic deployment from the pipeline to the cluster | Not done: deployment uses `kubectl apply` |
-| Order Service on Kubernetes | Not done: runs in Docker Compose |
 
 ## Problems we ran into
 

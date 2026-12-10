@@ -13,6 +13,7 @@ from .db import Base
 
 
 class Order(Base):
+    region: Mapped[str | None] = mapped_column(String(4), nullable=True)
     __tablename__ = "orders"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

@@ -53,6 +53,7 @@ A more detailed Kubernetes diagram is in [docs/kubernetes.md](docs/kubernetes.md
 | `k8s/` | Kubernetes manifests (namespace, services, HPA, RBAC, network policies) |
 | `monitoring/` | Prometheus config and Grafana dashboards |
 | `scripts/` | `smoke-orders.py`: end-to-end order test |
+| `commerce-web/` | Read-only commerce portal that shows the monitoring figures |
 | `docs/` | Kubernetes documentation and architecture diagram |
 | `.github/workflows/` | CI/CD pipeline (GitHub Actions) |
 | `docker-compose.yml` | Runs the three services and their databases |
@@ -107,17 +108,22 @@ On Windows PowerShell, the same calls can be made with `Invoke-RestMethod`.
 
 ## Monitoring
 
-Prometheus and Grafana run alongside the services:
+Prometheus, Grafana and a small commerce portal run alongside the services:
 
 ```bash
 docker compose -f docker-compose.yml -f compose.monitoring.yml up -d --build --wait
-python scripts/smoke-orders.py
+python scripts/smoke-orders.py --region EMEA
 ```
 
-- Prometheus targets: http://localhost:9090/targets
-- Grafana dashboard: http://localhost:3000/d/shoplite-orders
+| Tool | URL | What it shows |
+|---|---|---|
+| Prometheus | http://localhost:9090/targets | Whether each service's `/metrics` endpoint is being scraped |
+| Grafana | http://localhost:3000/d/shoplite-orders | The ShopLite Global Commerce dashboard: sales, orders today and this month, sales by region, latest purchases, stock levels, sold-out products, low-stock rejections and service status |
+| Commerce portal | http://localhost:8088 | A read-only web page with the same figures: order activity, sales by market, latest purchases and inventory |
 
-Every service exposes `/metrics`. The Grafana dashboard shows scrape status and the number of orders placed and rejected. The smoke test creates a user, a product and an order, and checks that the stock goes down and that an order with too little stock is rejected. See [monitoring/README.md](monitoring/README.md) for details.
+The figures come from Prometheus. Each service exposes `/metrics`, and a small exporter (`monitoring/retail.py`, the `retail-metrics` container) reads the orders database in read-only mode and publishes retail figures such as sales by region. Orders can carry an optional `region` (`AMER`, `EMEA` or `APAC`), and products an optional `category`.
+
+The smoke test creates a user, a product and an order, and checks that the stock goes down and that an order with too little stock is rejected. The `--region` option is optional. See [monitoring/README.md](monitoring/README.md) for details.
 
 ## Kubernetes
 

@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from prometheus_client import Counter
 from prometheus_fastapi_instrumentator import Instrumentator
-from sqlalchemy import select, text
+from sqlalchemy import inspect, select, text
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -29,6 +29,10 @@ def create_tables(attempts: int = 30, delay: float = 2.0) -> None:
     for attempt in range(1, attempts + 1):
         try:
             Base.metadata.create_all(engine)
+            with engine.begin() as conn:
+                if "region" not in {col["name"] for col in inspect(conn).get_columns("orders")}:
+                    guard = "IF NOT EXISTS " if conn.dialect.name == "postgresql" else ""
+                    conn.execute(text(f"ALTER TABLE orders ADD COLUMN {guard}region VARCHAR(4)"))
             return
         except OperationalError as exc:
             if attempt == attempts:

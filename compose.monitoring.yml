@@ -1,4 +1,23 @@
 services:
+  commerce-web:
+    image: python:3.12-alpine
+    command: ["python", "-B", "/site/server.py"]
+    working_dir: /site
+    user: "65534:65534"
+    read_only: true
+    ports: ["127.0.0.1:8088:8088"]
+    volumes:
+      - ./commerce-web:/site:ro
+  retail-metrics:
+    build: ./order-service
+    command: ["python", "/retail.py"]
+    healthcheck:
+      disable: true
+    environment:
+      DB_USER: ${ORDER_DB_USER}
+      DB_PASSWORD: ${ORDER_DB_PASSWORD}
+    volumes:
+      - ./monitoring/retail.py:/retail.py:ro
   prometheus:
     image: prom/prometheus:v3.5.0
     ports: ["127.0.0.1:9090:9090"]

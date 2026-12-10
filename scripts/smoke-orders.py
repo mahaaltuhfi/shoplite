@@ -1,4 +1,5 @@
 """Exercise the running Compose stack with a new test user and product."""
+import argparse
 import json
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -21,6 +22,9 @@ def request(port, path, expected=200, payload=None):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--region", choices=["AMER", "EMEA", "APAC"])
+    args = parser.parse_args()
     suffix = uuid4().hex[:10]
     request(5003, "/ready")
     user = request(5001, "/users", 201, {
@@ -29,8 +33,11 @@ if __name__ == "__main__":
     product = request(5002, "/products", 201, {"name": f"Smoke {suffix}", "price": 12.5, "stock": 5})
     product_id = product["id"]
     payload = {"user_id": str(user["id"]), "items": [{"product_id": product_id, "quantity": 2}]}
+    if args.region:
+        payload["region"] = args.region
     order = request(5003, "/orders", 201, payload)
     saved = request(5003, f"/orders/{order['id']}")
+    assert saved.get("region") == args.region
     assert saved["status"] == "PLACED" and float(saved["total"]) == 25
     assert request(5002, f"/products/{product_id}")["stock"] == 3
     payload["items"][0]["quantity"] = 4
